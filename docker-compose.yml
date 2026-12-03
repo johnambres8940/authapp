@@ -1,0 +1,34 @@
+# Starts ONLY the three databases for local development.
+# (The API and React app run on your computer with uvicorn and npm.)
+#
+# Host ports are 3308 / 27018 / 6380 (not the defaults) so they do not clash with
+# MySQL, MongoDB or Redis containers that may already be running from older projects.
+name: authapp
+
+services:
+  mysql:
+    image: mysql:8
+    environment:
+      MYSQL_ROOT_PASSWORD: secret
+      MYSQL_DATABASE: authdb
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+    ports: ["3308:3306"]
+    volumes: ["mysql_data:/var/lib/mysql"]
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-psecret"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  mongo:
+    image: mongo:7
+    ports: ["27018:27017"]
+    volumes: ["mongo_data:/data/db"]
+
+  redis:
+    image: redis:7
+    ports: ["6380:6379"]
+
+volumes:
+  mysql_data:
+  mongo_data:
